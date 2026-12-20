@@ -1,4 +1,4 @@
-package laundry_room_app;
+package com.laundryapp;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

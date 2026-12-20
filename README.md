@@ -324,3 +324,84 @@ Additional technologies may be added as the project develops.
 ## Project Goal
 
 The larger goal of this project is to build a system that begins as a simple software solution for checking laundry availability but is designed to eventually support real-time machine monitoring, notifications, analytics, and automatic hardware integration.
+
+## Local Development Setup
+
+### Prerequisites
+
+- Java 21
+- Docker Desktop
+- Docker Compose
+- Git
+
+Maven is provided through the Maven Wrapper and does not require a separate installation.
+
+### Environment Configuration
+
+From the root of the repository, copy the example environment configuration:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the values in `.env` as necessary. This file contains local database credentials and should not be committed to version control.
+
+### Start the Database
+
+Ensure Docker Desktop is running, then execute:
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+PostgreSQL runs inside a Docker container with persistent volume storage.
+
+The default host port is `5433`, while PostgreSQL uses port `5432` inside the container.
+
+### Load Environment Variables
+
+From the repository root, run:
+
+```powershell
+Get-Content .env | ForEach-Object {
+    if ($_ -match '^([^#=]+)=(.*)$') {
+        [Environment]::SetEnvironmentVariable(
+            $matches[1].Trim(),
+            $matches[2],
+            "Process"
+        )
+    }
+}
+```
+
+### Run the Backend
+
+Using the same PowerShell session:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+The backend runs at `http://localhost:8080` by default.
+
+### Run Tests
+
+Ensure PostgreSQL is running and environment variables are loaded.
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+### Stop the Database
+
+From the repository root:
+
+```powershell
+docker compose down
+```
+
+Database data is preserved in a Docker volume.
+
+**Warning:** Running `docker compose down -v` removes the volume and deletes the local database data.
