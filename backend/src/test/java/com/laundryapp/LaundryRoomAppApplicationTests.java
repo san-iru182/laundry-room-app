@@ -10,4 +10,9 @@ class LaundryRoomAppApplicationTests {
 	void contextLoads() {
 	}
 
+    @Test
+    void verifyCiDetectsFailure() {
+        throw new AssertionError("Intentional CI failure");
+    }
+
 }
