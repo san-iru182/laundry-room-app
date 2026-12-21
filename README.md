@@ -1,329 +1,120 @@
 # Laundry Room App
 
-A web application designed to help students quickly check washer and dryer availability in a shared laundry room.
+A web application designed to help students quickly check washer and dryer availability in shared laundry facilities.
 
-The goal of the project is to make laundry room usage more convenient by showing machine availability, estimated completion times, and eventually usage trends and notifications.
+The application aims to make laundry room usage more convenient by displaying reported machine availability, estimated cycle completion times, and machine operational conditions.
+
+The initial version relies on community-maintained reporting, with the long-term goal of supporting automated machine monitoring, notifications, and usage analytics.
 
 ## Project Status
 
-Currently in the planning and design phase.
+**Currently in the planning and design phase.**
 
-Current work includes:
+Completed:
 
-* Defining application requirements
-* Designing the database schema
-* Designing the system architecture
-* Planning machine state transitions
-* Exploring how machine status can initially be tracked manually and later automated
+- Backend development environment setup
+- PostgreSQL infrastructure using Docker Compose
+- Database migration configuration using Flyway
+- Backend continuous integration using GitHub Actions
 
-## Core Idea
+Current work:
 
-The application will display a visual representation of a laundry room so users can quickly see the status of each washer and dryer.
+- Defining MVP requirements
+- Modeling the application domain and machine lifecycle
+- Designing the system architecture
+- Designing the database schema and REST API
 
-Example machine states:
+## MVP Features
 
-* `AVAILABLE`
-* `IN_USE`
-* `DONE`
-* `OUT_OF_SERVICE`
-* `UNKNOWN`
+### Laundry Room Dashboard
 
-Users should eventually be able to see information such as:
+- Display washers and dryers in a grid grouped by machine type.
+- Display color-coded and labeled machine statuses.
+- Show estimated remaining cycle times.
+- Automatically refresh machine information through periodic polling.
 
-* Which machines are available
-* Which machines are currently running
-* Estimated time remaining
-* Which machines have completed their cycle
-* Typical busy hours for the laundry room
+### Laundry Session Management
 
-## Planned Features
+- Manually report the start of a laundry session.
+- Determine cycle duration based on machine configuration.
+- Automatically reflect estimated cycle completion.
+- Manually report when clothes have been removed.
+- Prevent conflicting active sessions on the same machine.
+- Retain historical laundry session records.
 
-### Initial Version
+### Community Reporting
 
-* View washer and dryer availability
-* Visual laundry room layout
-* Color-coded machine status
-* Start a laundry session manually
-* Estimate cycle completion time
-* Automatically update machine state when a cycle finishes
+- Allow students to report machine usage without requiring an account.
+- Allow users to correct inaccurate machine status information.
+- Report broken or unavailable machines.
+- Report when previously broken machines are operational again.
 
-### Future Features
+## Machine Statuses
 
-* Notifications when a user's machine finishes
-* Notifications when any machine becomes available
-* Usage history
-* Peak-hour / "hot hours" analytics
-* Multiple laundry room support
-* User accounts
-* Real-time machine status updates
-* Automatic machine detection through sensors or machine APIs
+| Status | Description |
+|---|---|
+| `AVAILABLE` | Machine is reported empty and ready to use. |
+| `IN_USE` | Machine has a reported running cycle. |
+| `DONE` | Estimated cycle completion time has been reached, but clothes have not been reported removed. |
+| `OUT_OF_SERVICE` | Machine has been reported broken or otherwise unusable. |
 
-## Proposed Architecture
+Machine availability is based on community reports and estimated cycle durations rather than direct communication with physical laundry machines.
 
-The application is currently planned as a full-stack system with:
+## Future Features
 
-### Frontend
-
-Responsible for:
-
-* Displaying the laundry room layout
-* Showing machine availability
-* Showing remaining cycle time
-* Allowing users to interact with machines
-* Receiving live status updates
-
-### Backend
-
-Planned using Spring Boot.
-
-Responsibilities include:
-
-* Managing laundry rooms
-* Managing machine state
-* Creating and tracking laundry sessions
-* Calculating completion times
-* Providing REST APIs
-* Sending real-time updates
-* Supporting notifications and analytics
-
-### Database
-
-A relational database such as PostgreSQL will store application state and historical usage data.
-
-Proposed core entities:
-
-```text
-LaundryRoom
-    |
-    | 1
-    |
-    | many
-Machine
-    |
-    | 1
-    |
-    | many
-LaundrySession
-```
-
-Additional entities may eventually include:
-
-```text
-User
-NotificationRequest
-```
-
-## Proposed Data Model
-
-### LaundryRoom
-
-```text
-id
-name
-building
-floor
-```
-
-### Machine
-
-```text
-id
-roomId
-machineNumber
-type
-status
-positionX
-positionY
-```
-
-Machine types:
-
-```text
-WASHER
-DRYER
-```
-
-### LaundrySession
-
-```text
-id
-machineId
-startedAt
-expectedEndAt
-completedAt
-cycleType
-source
-```
-
-A laundry session represents one use of a washer or dryer.
-
-Keeping sessions separate from machines allows the application to retain historical usage data that can later be used to determine peak laundry hours.
-
-## Machine State Flow
-
-A machine will generally move through the following states:
-
-```text
-AVAILABLE
-    |
-    | Start cycle
-    v
-IN_USE
-    |
-    | Cycle finishes
-    v
-DONE
-    |
-    | Clothes removed
-    v
-AVAILABLE
-```
-
-Machines may also enter:
-
-```text
-OUT_OF_SERVICE
-```
-
-when they are unavailable due to maintenance or failure.
-
-## Manual First, Automatic Later
-
-The first version of the application will likely rely on users manually indicating that a machine has started.
-
-For example:
-
-```text
-User starts Washer 3
-        |
-        v
-Backend creates LaundrySession
-        |
-        v
-Machine becomes IN_USE
-        |
-        v
-Expected completion time calculated
-```
-
-The application will be designed so that this input source can eventually be replaced by automatic machine detection.
-
-Future flow:
-
-```text
-Washer / Dryer
-      |
-      v
-Sensor or Smart Machine API
-      |
-      v
-Backend
-      |
-      v
-LaundrySession
-```
-
-This allows the rest of the application to remain mostly unchanged when hardware integration is introduced.
-
-## Usage Analytics
-
-Historical laundry sessions can eventually be used to calculate:
-
-* Most popular laundry hours
-* Most popular laundry days
-* Average machine utilization
-* Typical wait times
-* Recommended times to use the laundry room
-
-For example:
-
-```text
-Monday
-
-8 AM      ██
-12 PM     █████
-4 PM      ███████
-6 PM      ██████████
-8 PM      ████████
-```
-
-The application could eventually tell users:
-
-> The laundry room is usually busiest between 6 PM and 9 PM.
-
-## Development Roadmap
-
-### Phase 1 — Planning
-
-* Define functional requirements
-* Design database schema
-* Design machine state model
-* Design component architecture
-
-### Phase 2 — Frontend Prototype
-
-* Create laundry room layout
-* Display mocked machine data
-* Create machine status components
-
-### Phase 3 — Backend
-
-* Create Spring Boot application
-* Implement database entities
-* Create REST APIs
-* Implement machine and laundry session logic
-
-### Phase 4 — Live Status
-
-* Automatically update cycle timers
-* Add real-time frontend updates
-
-### Phase 5 — Notifications
-
-* Add user/device notification subscriptions
-* Notify users when cycles finish
-* Notify users when machines become available
-
-### Phase 6 — Analytics
-
-* Track historical machine usage
-* Calculate peak usage periods
-* Display hot-hour recommendations
-
-### Phase 7 — Automation
-
-* Explore IoT sensors
-* Explore smart machine APIs
-* Automatically detect machine start and completion events
-
-## Key Design Questions
-
-Several decisions are still being explored:
-
-* How should the application determine when a machine starts?
-* How should cycle duration be determined?
-* How should the application know when clothes have actually been removed?
-* Should users need accounts?
-* How should inaccurate manual status updates be handled?
-* What hardware or APIs could eventually provide automatic machine status?
+- User accounts and authentication
+- Laundry cycle completion notifications
+- Machine availability notifications
+- Historical usage analytics and peak-hour recommendations
+- Multiple laundry room support
+- Visual representations of physical laundry room layouts
+- Real-time status updates using WebSockets or Server-Sent Events
+- Speed Queen cycle duration estimation based on machine settings
+- Automatic machine monitoring through sensors or smart machine APIs
 
 ## Tech Stack
 
-Planned technologies:
+| Component | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot |
+| Database | PostgreSQL 17 |
+| Persistence | Spring Data JPA, Hibernate |
+| Database Migrations | Flyway |
+| Frontend | TBD |
+| API | REST |
+| Build Tool | Maven |
+| Local Infrastructure | Docker, Docker Compose |
+| Continuous Integration | GitHub Actions |
+| Version Control | Git, GitHub |
+
+Additional technologies may be introduced as the project develops.
+
+## Repository Structure
 
 ```text
-Backend:   Java / Spring Boot
-Database:  PostgreSQL
-Frontend:  TBD
-API:       REST
-Real-time: WebSocket or Server-Sent Events
+laundry-room-app/
+├── .github/
+│   └── workflows/       # Continuous integration workflows
+├── backend/             # Spring Boot backend
+├── frontend/            # Web application frontend
+├── docs/                # Requirements and technical documentation
+├── .env.example         # Example environment configuration
+├── compose.yaml         # Local infrastructure configuration
+└── README.md
 ```
 
-Additional technologies may be added as the project develops.
+## Documentation
 
-## Project Goal
+| Document | Description |
+|---|---|
+| [Software Requirements](docs/requirements.md) | MVP scope, functional requirements, non-functional requirements, and business rules. |
 
-The larger goal of this project is to build a system that begins as a simple software solution for checking laundry availability but is designed to eventually support real-time machine monitoring, notifications, analytics, and automatic hardware integration.
+Additional documentation will be introduced as the project develops, including:
+
+- System architecture
+- Database design
+- REST API design
+- Architecture Decision Records (ADRs)
 
 ## Local Development Setup
 
@@ -336,7 +127,7 @@ The larger goal of this project is to build a system that begins as a simple sof
 
 Maven is provided through the Maven Wrapper and does not require a separate installation.
 
-### Environment Configuration
+### 1. Environment Configuration
 
 From the root of the repository, copy the example environment configuration:
 
@@ -346,7 +137,7 @@ Copy-Item .env.example .env
 
 Update the values in `.env` as necessary. This file contains local database credentials and should not be committed to version control.
 
-### Start the Database
+### 2. Start the Database
 
 Ensure Docker Desktop is running, then execute:
 
@@ -359,7 +150,7 @@ PostgreSQL runs inside a Docker container with persistent volume storage.
 
 The default host port is `5433`, while PostgreSQL uses port `5432` inside the container.
 
-### Load Environment Variables
+### 3. Load Environment Variables
 
 From the repository root, run:
 
@@ -375,7 +166,9 @@ Get-Content .env | ForEach-Object {
 }
 ```
 
-### Run the Backend
+Environment variables are loaded into the current PowerShell session.
+
+### 4. Run the Backend
 
 Using the same PowerShell session:
 
@@ -384,17 +177,27 @@ cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend runs at `http://localhost:8080` by default.
+The backend runs at [http://localhost:8080](http://localhost:8080) by default.
 
-### Run Tests
+Flyway manages database schema migrations during application startup.
+
+### 5. Run Tests
 
 Ensure PostgreSQL is running and environment variables are loaded.
+
+From the `backend/` directory, execute:
 
 ```powershell
 .\mvnw.cmd clean test
 ```
 
-### Stop the Database
+To execute the full Maven verification lifecycle:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+### 6. Stop the Database
 
 From the repository root:
 
@@ -405,3 +208,50 @@ docker compose down
 Database data is preserved in a Docker volume.
 
 **Warning:** Running `docker compose down -v` removes the volume and deletes the local database data.
+
+## Continuous Integration
+
+The backend uses GitHub Actions to automatically build and test the application on branch pushes and pull requests targeting `main`.
+
+The CI workflow:
+
+- Configures a Java 21 development environment.
+- Caches Maven dependencies.
+- Starts an isolated PostgreSQL service container.
+- Builds and verifies the backend using the Maven Wrapper.
+
+The CI database is independent of each developer's local database environment.
+
+Workflow configuration: [backend-ci.yaml](.github/workflows/backend-ci.yaml)
+
+## Development Roadmap
+
+| Phase | Objective | Status |
+|---|---|---|
+| 0 | Development infrastructure and CI | Completed |
+| 1 | Requirements and system design | In progress |
+| 2 | Core backend implementation | Planned |
+| 3 | Frontend dashboard and user interactions | Planned |
+| 4 | Full-stack integration and testing | Planned |
+| 5 | MVP deployment | Planned |
+| 6 | Notifications, analytics, and additional features | Future |
+| 7 | Automatic machine monitoring | Future |
+
+## Contributing
+
+Development follows an issue-driven workflow:
+
+1. Create a GitHub issue describing the task and acceptance criteria.
+2. Create a dedicated branch from `main`.
+3. Implement and test the changes.
+4. Open a pull request linked to the corresponding issue.
+5. Review the changes and verify that CI checks pass.
+6. Merge the pull request into `main`.
+
+Changes should remain focused on a single logical purpose. Relevant tests and documentation should be updated alongside implementation changes.
+
+## Project Goal
+
+The long-term goal is to develop a reliable and extensible laundry room availability platform that begins with simple community-maintained reporting and evolves toward automated machine monitoring.
+
+Development emphasizes incremental delivery, maintainability, automated testing, and practical software engineering practices.
