@@ -131,11 +131,13 @@ Machine status represents the application's best-known information rather than i
 
 ### 4.2 Status Correction and Maintenance
 
-The system shall support corrections when reported machine information does not reflect its physical condition.
+The system shall support community-maintained corrections when reported machine information does not reflect its physical condition.
 
-Users may report machines as broken. Out-of-service machines shall not accept new laundry sessions.
+Users may report machines as broken or report previously broken machines as operational and empty.
 
-Detailed correction and session cancellation behavior will be refined during domain modeling.
+Out-of-service machines shall not accept new laundry sessions. Reporting a machine as broken shall cancel any existing active session.
+
+Detailed machine state transitions, session closure behavior, operation preconditions, and business invariants are defined in the [Domain Model](domain-model.md).
 
 ## 5. Business Rules
 
@@ -157,6 +159,9 @@ Detailed correction and session cancellation behavior will be refined during dom
 | BR-014 | Changes to a machine's default duration shall not modify existing sessions.                                 |
 | BR-015 | Invalid operations shall not leave machine and session information inconsistent.                            |
 | BR-016 | Historical session records shall be preserved.                                                              |
+| BR-017 | Reporting a machine as broken shall cancel any active laundry session.                                      |
+| BR-018 | Restoring a machine shall not reopen a previously closed session.                                           |
+| BR-019 | Session-specific operations shall only modify the intended active session.                                  |
 
 ## 6. Non-Functional Requirements
 
@@ -236,8 +241,6 @@ The following details remain to be resolved:
 - Default estimated duration for Speed Queen washers.
 - Minimum and maximum accepted cycle durations.
 - Machine numbering and identification conventions.
-- Detailed rules for correcting running and completed sessions.
-- Session cancellation behavior when machines are reported broken.
 - Initial machine and laundry room configuration.
 - Handling stale data and failed synchronization requests.
 - Measurable API latency and load-testing targets.
