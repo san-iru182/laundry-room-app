@@ -105,10 +105,11 @@ laundry-room-app/
 
 ## Documentation
 
-| Document                                      | Description                                                                                                                |
-|-----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| [Software Requirements](docs/requirements.md) | MVP scope, functional requirements, non-functional requirements, and business rules.                                       |
-| [Domain Model](docs/domain-model.md)          | Core domain entities, relationships, lifecycle behavior, state transitions, business invariants, and concurrency strategy. |
+| Document                                      | Description                                                                                                                                                          |
+|-----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [Software Requirements](docs/requirements.md) | MVP scope, functional requirements, non-functional requirements, and business rules.                                                                                 |
+| [Domain Model](docs/domain-model.md)          | Core domain entities, relationships, lifecycle behavior, state transitions, business invariants, and concurrency strategy.                                           |
+| [Backend Architecture](docs/architecture.md)  | Architectural styles, feature boundaries, component responsibilities, dependency rules, persistence strategies, concurrency, observability, and testing conventions. |
 
 Additional documentation will be introduced as the project develops, including:
 

@@ -6,6 +6,8 @@ This document defines the core domain concepts, entity relationships, business i
 
 The domain model is based on the MVP requirements defined in [requirements.md](requirements.md).
 
+The software components and architectural boundaries responsible for implementing this domain model are defined in the [Backend Architecture](architecture.md).
+
 Its objectives are to:
 
 - Establish a consistent representation of laundry machine usage.
