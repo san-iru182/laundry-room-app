@@ -935,3 +935,5 @@ Significant architectural decisions will be documented separately using Architec
 The ADRs will capture decision context, alternatives considered, selected approaches, and consequences.
 
 This architecture document describes the current intended system structure, while ADRs preserve the reasoning behind important architectural decisions.
+
+Significant architectural decisions are documented separately using [Architecture Decision Records](adr/README.md).
